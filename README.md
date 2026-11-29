@@ -260,3 +260,13 @@ Checkout mit isoliertem Git-Index und exakten Dateinamen hat ein Limit von 3.000
 Der Gateway-Observer bündelt die Befunde eines Laufs in einer dauerhaften Outbox und erstellt pro Lauf mit Befunden ein priorisiertes Linear-Triage-Issue. Offene Zusammenfassungen werden bei späteren Läufen erneut übertragen und anhand einer stabilen Kennung sowie bestätigter Rücklesung abgeglichen. Erst danach können identische, unveränderte Kopien ohne zusätzliche Bearbeitungsmetadaten automatisch archiviert werden. Abweichende und lediglich ähnliche Issues bleiben bestehen.
 
 Qualitäts-, Sicherheits- und weitere Einzelbefunde werden zusätzlich wiederaufnehmbar und priorisiert bestehenden oder neuen Issues im zuständigen Projekt zugeordnet; wiederholte Workflow-Abbrüche bleiben in der Sammeltriage. Der Fehlerkatalog stellt Bewertungs- und Handlungsoptionen bereit. Bei nachgewiesenen Zugangsdaten in einer anhand von Commit und Hash bestätigten Quelle schließt die lokale Batch-Vorbereitung genau diese Quellfassung aus. Der Teilauftrag endet als fehlgeschlagen; andere Teilaufträge können weiterlaufen. Weitere automatische Korrekturen und Ausschlussarten sind dadurch noch nicht abgedeckt.
+
+## Modellphasen: Gateway-Konfiguration
+
+Die produktive Gateway-Datei `skills/script-abstractions-manager/scripts/model_phases.py` definiert derzeit diese Reihenfolge (Modellkennungen einschließlich Anbieterpräfix):
+
+- Extern: `openai/gpt-6.1-terra` → `openrouter/qwen/qwen3-coder` → `openrouter/deepseek/deepseek-v3` → `openrouter/qwen/qwen3-235b-a22b-2507` → `openai/gpt-5.6-terra` → `openrouter/meta-llama/llama-4-maverick` → `openai/gpt-5.4-mini` → `openai/gpt-5.6-luna` → `openai/gpt-5.6-sol` → `openrouter/auto`.
+- Hybrid: `openrouter/qwen/qwen3-235b-a22b-2507` → `openrouter/qwen/qwen3-coder` → `openrouter/deepseek/deepseek-v3` → `openai/gpt-6.1-terra` → `openai/gpt-5.6-terra` → `ollama/deepcoder:14b-preview-q4_K_M` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `ollama/deepseek-r1:8b` → `ollama/ministral-3:8b` → `ollama/nemotron-3-nano:4b` → `openrouter/auto`.
+- Lokal: `ollama/deepcoder:14b-preview-q4_K_M` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `ollama/deepseek-r1:8b` → `ollama/ministral-3:8b` → `ollama/qwen3:8b` → `ollama/nemotron-3-nano:4b` → `ollama/gemma4:e4b` → `ollama/llama3.2:3b`.
+
+Lokale Modelle werden nur an entsprechend ausgestatteten Betriebsorten verwendet; reine Worker besitzen keinen eigenen Ollama-Dienst. Windows-Docker arbeitet unabhängig mit Docker Model Runner. Die Laufzeitkonfiguration und übergebene Auftragsvorgaben bestimmen die tatsächlich verwendeten Modelle. Eine Syntaxprüfung ist eine fachliche Prüfung der jeweiligen Programmiersprache.
