@@ -27,7 +27,7 @@ jobs:
   uebersetzen:
     name: Quellcode direkt portieren
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 300
     env:
       ABSTRACTIONS_WORKSPACE: ${{ github.workspace }}/arbeit
       GITHUB_TOKEN: ${{ github.token }}
