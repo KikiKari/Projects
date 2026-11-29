@@ -1,5 +1,7 @@
 # 🤖 Abstractions Manager
 
+[Technische Gesamtbeschreibung des Abstraction Managers](abstraction-manager/ARCHITEKTUR-UND-BETRIEB.md)
+
 **Automatisierter Multi-Node Abstraction Manager.** Portiert OpenClaw-Scripts alle sechs
 Stunden per Cron in **16 Zielsprachen**, prüft das Ergebnis gegen die laufende Umgebung und
 pflegt daraus einen Status-Report sowie Dokumentations-Datenbanken.
