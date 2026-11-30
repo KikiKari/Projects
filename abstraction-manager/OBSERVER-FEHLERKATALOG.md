@@ -237,3 +237,7 @@ Bei mehreren Diagnosen ist die im Code definierte Vorrangfolge: `provider_multip
 ## Ergänzungen im Betrieb
 
 Neue belegte Zustände erhalten eine eindeutige Kennung, technische Erkennungsmerkmale, Priorität und ein nachvollziehbares Vorgehen. Fehlende Informationen werden ausdrücklich als ungeklärt geführt; keine Zugangsdaten oder unnötigen Rohantworten aufnehmen. Die Implementierung enthält weitere dynamisch beobachtete Zustände; die obigen Einträge allein beanspruchen nicht, alle möglichen Betriebsfehler abzudecken.
+
+## Abgleich mit dem aktiven Zustand
+
+Der lesende Abgleich der laufenden Zustandsdatenbank am 30.11.2026 ergab 175 fest definierte Einträge und einen zusätzlich beobachteten Eintrag `ok`. Dieser zusätzliche Eintrag ist im Katalog mit der allgemeinen Untersuchungsmaßnahme gespeichert; die Kennung `ok` allein belegt keinen Fehler. Ihre Aufnahme und Zuordnung sind bei der nächsten Katalogpflege zu untersuchen. Die Datenbank enthält außerdem getrennte Gesundheitszustände, unter anderem `worker_capacity`, `node_attempt_unknown`, `node_attempt_pending`, `node_attempt_not_in_memory` und `node_gateway_request_failed`. Ein gespeicherter Zustand belegt einen erfassten Befund, nicht zwangsläufig einen derzeit aktiven Vorfall; Zeitpunkt, Node und Versuch sind im Einzelfall zu prüfen.
