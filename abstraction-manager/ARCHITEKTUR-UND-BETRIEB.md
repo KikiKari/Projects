@@ -123,3 +123,10 @@ Der Gateway-Zyklus speichert Start, Ende, Node-Liste und Phasenstatus je Node in
 Fehlgeschlagene Aufträge können beim Übergang von extern zu hybrid beziehungsweise von hybrid zu lokal erneut berücksichtigt werden. Bei `worker_capacity` ist nach Freigabe des abgelehnten Versuchs und einer Wartezeit von mindestens 300 Sekunden ein erneuter Versuch in derselben Phase möglich. Ungeklärte laufende Versuche werden über den Transport abgeglichen und nicht allein durch den Phasenplaner erneut gesendet. Der Scheduler zählt nicht abgeschlossene oder nicht akzeptierte Aufträge sowie unvollständige Node-Phasen beim Zyklusabschluss als offene beziehungsweise verworfene Arbeit.
 
 Die Modellvorgabe ersetzt die Phasenkette; die Verfügbarkeit eines eingetragenen Modells oder eines Node-Dienstes wird durch den Eintrag allein nicht garantiert. Maßgeblich für die konkrete Zuordnung und die Reihenfolge ist `model_phases.py` im jeweiligen Betriebsstand.
+
+## Windows-Docker: Modellkoordinator
+
+Der eigenständige Manager und der Node-Container nutzen im gemeinsamen Docker-Netz einen separaten Modellkoordinator auf TCP-Port 18793. Der Koordinator nimmt nicht gestreamte Chat-Completions-Anfragen unter `/engines/v1/chat/completions` an und leitet sie an den Docker Model Runner weiter. Beide Provider-Resolver sind auf die Koordinatoradresse für `ai/`-Modelle ausgerichtet; der Gateway-Node-Transport bleibt davon getrennt.
+
+Der Koordinator lässt parallele Anfragen desselben Generierungsmodells zu und wartet beim Wechsel auf das Ende aktiver Anfragen. Er fragt laufende Runner ab und entlädt andere Generierungsmodelle nur, wenn sie weder benutzt noch geladen werden. Embedding-Modelle werden weder als Generierungsanfrage angenommen noch durch diesen Wechsel entladen. Die Implementierung begrenzt Anfragen auf 10 MB und Antworten auf 4 MB und protokolliert keine HTTP-Anfragen. Ihr lokaler Code und der dokumentierte erreichbare Dienst belegen noch keinen erfolgreichen produktiven Modellwechsel unter paralleler Last beider Container.
+
