@@ -1,4 +1,4 @@
-# Modellmigration: technische Arbeitsgrundlage
+# Modellphasen und Node-Zuordnung
 
 Die Modellmigration umfasst den Gateway-Manager, seine Worker und den Observer,
 den separaten Docker-Manager sowie den Projects-Workflow. Die drei Phasen und
@@ -43,16 +43,6 @@ Timeout gehören zum Auftrag. `ABSTRACTIONS_MODELL` überschreibt die Auswahl.
 - Der bestehende Gateway-Manager verwendet einen System-Crontab-Eintrag; der
   Observer ist ein separater OpenClaw-Cron. Änderungen an Ausführung und
   Zustellung müssen den jeweiligen tatsächlichen Betriebsweg berücksichtigen.
-
-## Abgleich vor einer Übernahme
-
-Der isolierte Git-Arbeitsbaum und der laufende Gateway-Arbeitsbaum haben
-unterschiedliche Stände. Der Gateway-Arbeitsbaum enthält bereits Änderungen an
-Manager, Transport und Worker; der Observer liegt dort zusätzlich im
-Workspace. Diese Änderungen sind bei der Implementierung zu erhalten und
-dürfen nicht durch ältere Checkout-Dateien ersetzt werden. Aus den gelieferten
-Screenshots und Logs abgeleitete Zustände sind Momentaufnahmen. Die gemeldeten
-Verbindungsfehler wurden laut Nutzer bereits behoben.
 
 ## Herstellerreferenzen
 
