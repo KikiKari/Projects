@@ -65,3 +65,51 @@ Verbindungsfehler wurden laut Nutzer bereits behoben.
 Die Herstellerseiten können neuere Versionen als die auf dem Gateway
 installierte Version beschreiben. Vor Änderungen an Cron, Skills, Routing oder
 Sitzungen ist die tatsächlich installierte CLI-Version maßgeblich.
+
+## Modellketten im Gateway-Betrieb
+
+Die Reihenfolge stammt aus `model_phases.py`. Eine Modellkennung belegt nicht, dass das Modell aktuell verfügbar ist. `ABSTRACTIONS_MODELL` ersetzt die jeweilige Liste. Bei reinen Workern filtert der Manager lokale Kennungen.
+
+### Externe Phase
+
+1. `openai/gpt-6.1-terra`
+2. `openrouter/qwen/qwen3-coder`
+3. `openrouter/deepseek/deepseek-v3`
+4. `openrouter/qwen/qwen3-235b-a22b-2507`
+5. `openai/gpt-5.6-terra`
+6. `openrouter/meta-llama/llama-4-maverick`
+7. `openai/gpt-5.4-mini`
+8. `openai/gpt-5.6-luna`
+9. `openai/gpt-5.6-sol`
+10. `openrouter/auto`
+
+### Hybride Phase
+
+1. `openrouter/qwen/qwen3-235b-a22b-2507`
+2. `openrouter/qwen/qwen3-coder`
+3. `openrouter/deepseek/deepseek-v3`
+4. `openai/gpt-6.1-terra`
+5. `openai/gpt-5.6-terra`
+6. `ollama/deepcoder:14b-preview-q4_K_M`
+7. `ollama/gemma4:12b`
+8. `ollama/ministral-3:14b`
+9. `ollama/deepseek-r1:8b`
+10. `ollama/ministral-3:8b`
+11. `ollama/nemotron-3-nano:4b`
+12. `openrouter/auto`
+
+### Lokale Phase
+
+1. `ollama/deepcoder:14b-preview-q4_K_M`
+2. `ollama/gemma4:12b`
+3. `ollama/ministral-3:14b`
+4. `ollama/deepseek-r1:8b`
+5. `ollama/ministral-3:8b`
+6. `ollama/qwen3:8b`
+7. `ollama/nemotron-3-nano:4b`
+8. `ollama/gemma4:e4b`
+9. `ollama/llama3.2:3b`
+
+## Node-Auswahl nach Auftragsgewicht
+
+Die bevorzugte Reihenfolge des Gateway-Managers lautet für schwere Aufträge `node1`, `node2`, `node5`, `node6`; für mittlere `node1`, `node2`, `node3`, `node6`; für leichte `node2`, `node1`, `node3`, `node4`. Weitere Nodes werden anschließend berücksichtigt, sofern sie verfügbar und geeignet sind. Verbindung, angekündigter Befehl und Speicherreserve bestimmen die tatsächliche Eignung. Lokale Phasen sieht der Gateway-Planer für `node1` und `node2` vor.
