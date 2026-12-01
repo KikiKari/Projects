@@ -228,6 +228,16 @@ Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
 - **Hybrid:** `openrouter/z-ai/glm-5.3` → `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/qwen/qwen3-coder-next` → `ollama/qwen3-coder:30b` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
 - **Lokal:** `ollama/qwen3-coder:30b` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `ollama/qwen3:8b` → `ollama/ministral-3:8b` → `ollama/gemma4:e4b` → `ollama/nemotron-3-nano:4b`.
 
-Ollama verwendet `qwen3-coder:30b`; für Docker Model Runner lautet die Kennung `ai/qwen3-coder:30B`.
+**Lokale Auftragsparameter:** Gateway und Node 2 verwenden Ollama; der eigenständige Docker Model Runner verwendet abweichende `ai/`-Kennungen.
+
+| Ollama | Docker Model Runner |
+| --- | --- |
+| `ollama/qwen3-coder:30b` | `ai/qwen3-coder:30B` |
+| `ollama/gemma4:12b` | `ai/gemma4:12b` |
+| `ollama/ministral-3:14b` | `ai/ministral3:14B` |
+| `ollama/qwen3:8b` | `ai/qwen3:8b` |
+| `ollama/ministral-3:8b` | `ai/ministral3:8B` |
+| `ollama/gemma4:e4b` | `ai/gemma4:e4b` |
+| `ollama/nemotron-3-nano:4b` | `ai/nemotron-3-nano:4b` |
 
 **Node-Zuordnung:** Das Gateway (Node1) und Node2 stellen lokale Ollama-Modelle bereit. Node3, Node4, Node5-Abstractions und Node6 arbeiten als eigenständige Worker ohne eigenen Ollama-Dienst; sie verwenden für ihre Aufträge die geeigneten externen Modelle. Node5-Abstractions ist der zusätzliche pluginfähige Windows-Node-Host für `abstractions.translate.v1`; der native Windows-Companion ist davon getrennt. Die eigenständigen Windows-Docker-Container `abstractions-manager` und `openclaw-node` verwenden den Docker Model Runner mit `ai/`-Modellkennungen und einer eigenen, vom Gateway getrennten Modellsteuerung. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben. Eine Syntaxprüfung ist eine fachliche Prüfung der jeweiligen Programmiersprache.
