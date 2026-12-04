@@ -65,7 +65,8 @@ def main():
                 print(f"{entry['name']} -> {target}: gespeichert", flush=True)
             except Exception as exc:
                 counts["verworfen"] += 1
-                print(f"{entry['name']} -> {target}: {type(exc).__name__}", flush=True)
+                detail = f": {exc.name}" if isinstance(exc, ModuleNotFoundError) else ""
+                print(f"{entry['name']} -> {target}: {type(exc).__name__}{detail}", flush=True)
     if jobs:
         last = entries[jobs[-1]["job_id"]]
         state.setdefault("auswahl_cursor", {})[manifest["priority"]] = last["hash"]

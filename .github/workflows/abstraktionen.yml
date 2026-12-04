@@ -57,6 +57,7 @@ jobs:
           mkdir -p "$(dirname "$MANAGER_PATH")"
           git -C "$RUNNER_TEMP/gateway-manager-git" show FETCH_HEAD:skills/script-abstractions-manager/scripts/ABSTRACTIONS_MANAGER.py > "$MANAGER_PATH"
           git -C "$RUNNER_TEMP/gateway-manager-git" show FETCH_HEAD:skills/script-abstractions-manager/scripts/model_phases.py > "$(dirname "$MANAGER_PATH")/model_phases.py"
+          git -C "$RUNNER_TEMP/gateway-manager-git" show FETCH_HEAD:skills/script-abstractions-manager/scripts/model_provider.py > "$(dirname "$MANAGER_PATH")/model_provider.py"
       - name: Python bereitstellen
         uses: actions/setup-python@v7
         with:

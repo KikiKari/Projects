@@ -36,11 +36,9 @@ def load_manager(path, output_root):
         raise RuntimeError("manager unavailable")
     module = importlib.util.module_from_spec(spec)
     manager_dir = str(Path(path).resolve().parent)
-    sys.path.insert(0, manager_dir)
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path.remove(manager_dir)
+    if manager_dir not in sys.path:
+        sys.path.insert(0, manager_dir)
+    spec.loader.exec_module(module)
     module.ABSTRACTIONS_REPO = Path(output_root).resolve(strict=True)
     return module
 
