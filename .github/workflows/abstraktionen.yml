@@ -103,6 +103,7 @@ jobs:
       - name: Quellen direkt portieren
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python3 "$RUNNER_COMPONENTS/runner_direct.py" --manager "$MANAGER_PATH" --output-root "$RUNNER_OUTPUT" --directory "$BATCH_DIR"
       - name: Gepruefte Uebersetzungen veroeffentlichen
