@@ -1,0 +1,24 @@
+# abstraction-provenance: {"artifact_sha256": "8a0290e71e371467a3f5da99ddc47d83bf94318adbd1b16fdc44116ed5732648", "source_sha256": "7cc78c79cbad8791b3499a338f53fb9dfa732b712373ac57e23f5a899438e866", "target_language": "tcl"}
+# ABSTRACTIONS_MANAGER.py — portiert nach tcl
+# Quelle: python, OpenClaw@gateway1:skills/script-abstractions-manager/scripts/ABSTRACTIONS_MANAGER.py
+# Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py
+
+4. `run_gateway_cycle(zustand, nodes, gateway_nodes, lauf, saver, priority, duration)` → loops phases/phases with time budget, calling lauf(node, phase, ende). Implementable: iterate through phases (e.g. from PHASE_MODELS keys), pick a node from available list (gateway_nodes = fast nodes), set cycle state (modellzyklus: start, prioritaet, ende), call lauf, accumulate counters, stop when time budget exceeded or no nodes available, persist state. I can implement a plausible version.
+
+5. gateway_transport: GatewayTransport with state, saver, url, token, timeout; methods: state, available(), release_pending(), _request(node, payload, device_id), reject(job, reason), execute_translation(job, transport). These talk to a gateway HTTP plugin endpoint. I can implement HTTP POST/GET with ::http. `TransportUnresolved` → an error type. gateway_token → reads env GATEWAY_TOKEN or ABSTRACTIONS_GATEWAY_TOKEN. FAILURE_REASONS set, failure_reason(status) → extract reason, safe_diagnostics(status) → redacted dict, log_diagnostics(node, status) → logger call. Implementable as a reasonable HTTP client.
+
+6. github_publisher: queue_artifact(zustand, repo, path) → appends path to zustand "ausstehende_veroeffentlichungen"; publish_pending(repo, zustand, saver, token, sync) → uses git in the abstractions repo: commit and push pending files to GitHub via token; synchronize_checkout → git sync. Implementable as a plausible git-based publisher: create/checkout branch, copy artifacts, commit, push with token auth.
+
+7. git_source_inventory: prepare_git_sources(module, quellverzeichnis, zustand, prioritaet, anzahl, ...) → selects source blobs from git mirrors per priority/cursor and writes them into the temp dir, returning index + inventory + letzter_blob. This is quite involved. It's used in gateway mode. I could implement a simplified but functional version: enumerate files from the mirrors (like quellen_holen does), pick files by priority and count, materialize them (write blobs) into quellverzeichnis, produce "index" (json written to source-index.json), git_inventar entries with "source_blob" keys, and letzter_blob. 
+
+8. tree_sitter_language_pack → ImportError → verfuegbare_parser() returns empty → fehlend = PARSER_SPRACHEN → all parser languages skipped with warning. In Tcl: just return empty set (no tree_sitter in Tcl) — that matches Python behavior when package is absent. Good — no implementation needed; the fallback IS the Python behavior on ImportError. 
+
+Hmm OK. But implementing 5 companion modules inline is a LOT. Let me reconsider: maybe the cleanest solution that stays within scope: the Tcl port **sources companion Tcl modules if they exist** (mirroring Python imports), and **provides built-in fallbacks** otherwise. The fallbacks need to be enough for the script to run standalone meaningfully. But writing full gateway transport + publisher + git source inventory fallbacks = thousands of lines...
+
+Alternatively — maybe I'm overthinking. Many of these porting-exercise answers would translate the file structure and just reference the companion modules with a loader that errors clearly. But rule 2 says no stubs... A loader that fails when module missing is not a stub, it's an error — but then standalone run fails.
+
+Let me look at the actual usage patterns more carefully and decide what's minimal-but-real:
+
+**Standalone mode** (`ABSTRACTIONS_EXECUTION=standalone`, not probelauf): needs OPENROUTER_API_KEY, uses `modell_fragen` (direct HTTP to OpenRouter) with MODELLE from model_phases, `run_gateway_cycle` from model_phases (standalone variant with ['standalone'] nodes), `github_publisher.queue_artifact` + publish_pending via `veroeffentlichen`. So standalone needs: model_phases (PHASE_MODELS, models_for_phase, run_gateway_cycle), github_publisher (queue_artifact, publish_pending, synchronize_checkout). model_provider.resolve_model is imported but only called inside modell_fragen — yes needed: `from model_provider import resolve_model` then `api_url, provider_modell, credential, provider = resolve_model(modell, schluessel)`.
+
+**Gateway mode**: additionally gateway_transport, git_source_inventory, and dispatch_job.py (a Python script! `multi-nodes-utils/scripts/dispatch_job.py` with a JobDispatcher class subclassed). That's Python-specific: loads another Python module and subclasses JobDispatcher. In Tcl I can't subclass a Python class. So gateway mode in Tcl must re-implement JobDispatcher behavior inline (select_node logic IS given in the subclass definition
