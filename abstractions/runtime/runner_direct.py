@@ -40,7 +40,7 @@ def main():
                                      job["target_language"], entry["name"], token)
         return source, code
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         pending = {pool.submit(translate, job): job for job in jobs}
         for future in concurrent.futures.as_completed(pending):
             job = pending[future]
