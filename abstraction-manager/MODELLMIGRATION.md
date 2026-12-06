@@ -58,47 +58,51 @@ Sitzungen ist die tatsächlich installierte CLI-Version maßgeblich.
 
 ## Modellketten im Gateway-Betrieb
 
-Die Reihenfolge stammt aus `model_phases.py`. Eine Modellkennung belegt nicht, dass das Modell aktuell verfügbar ist. `ABSTRACTIONS_MODELL` ersetzt die jeweilige Liste. Bei reinen Workern filtert der Manager lokale Kennungen.
+Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen. Der Gateway-Planer filtert lokale Modelle bei reinen Workern.
 
 ### Externe Phase
 
-1. `openai/gpt-6.1-terra`
-2. `openrouter/qwen/qwen3-coder`
-3. `openrouter/deepseek/deepseek-v3`
-4. `openrouter/qwen/qwen3-235b-a22b-2507`
-5. `openai/gpt-5.6-terra`
-6. `openrouter/meta-llama/llama-4-maverick`
-7. `openai/gpt-5.4-mini`
-8. `openai/gpt-5.6-luna`
-9. `openai/gpt-5.6-sol`
-10. `openrouter/auto`
+1. `openrouter/deepseek/deepseek-v4.1-flash-1017`
+2. `openrouter/z-ai/glm-5.3`
+3. `openrouter/qwen/qwen3-coder-next`
+4. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
+5. `openai/gpt-6-luna`
+6. `openrouter/auto`
 
 ### Hybride Phase
 
-1. `openrouter/qwen/qwen3-235b-a22b-2507`
-2. `openrouter/qwen/qwen3-coder`
-3. `openrouter/deepseek/deepseek-v3`
-4. `openai/gpt-6.1-terra`
-5. `openai/gpt-5.6-terra`
-6. `ollama/deepcoder:14b-preview-q4_K_M`
-7. `ollama/gemma4:12b`
-8. `ollama/ministral-3:14b`
-9. `ollama/deepseek-r1:8b`
-10. `ollama/ministral-3:8b`
-11. `ollama/nemotron-3-nano:4b`
-12. `openrouter/auto`
+1. `openrouter/z-ai/glm-5.3`
+2. `openrouter/deepseek/deepseek-v4.1-flash-1017`
+3. `openrouter/qwen/qwen3-coder-next`
+4. `ollama/ministral-3:14b`
+5. `ollama/gemma4:12b`
+6. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
+7. `openai/gpt-6-luna`
+8. `openrouter/auto`
 
 ### Lokale Phase
 
-1. `ollama/deepcoder:14b-preview-q4_K_M`
+1. `ollama/ministral-3:14b`
 2. `ollama/gemma4:12b`
-3. `ollama/ministral-3:14b`
-4. `ollama/deepseek-r1:8b`
-5. `ollama/ministral-3:8b`
-6. `ollama/qwen3:8b`
-7. `ollama/nemotron-3-nano:4b`
-8. `ollama/gemma4:e4b`
-9. `ollama/llama3.2:3b`
+3. `ollama/qwen3:8b`
+4. `ollama/ministral-3:8b`
+
+### Lokale Modellnamen
+
+`model_provider.py` enthält folgende Resolverzuordnungen. Die zusätzliche Aliasauflösung erweitert nicht die aktive Phasenkette; das Embedding-Modell ist kein Generierungsmodell. `ollama/qwen3-coder:30b` bleibt ausschließlich als expliziter Kompatibilitätsalias auflösbar und gehört keiner Standardkette an.
+
+| Ollama-Kennung | Docker Model Runner |
+| --- | --- |
+| `ollama/qwen3-coder:30b` | `ai/qwen3-coder:30B` |
+| `ollama/gemma4:12b` | `ai/gemma4:12b` |
+| `ollama/ministral-3:14b` | `ai/ministral3:14B` |
+| `ollama/qwen3:8b` | `ai/qwen3:8b` |
+| `ollama/ministral-3:8b` | `ai/ministral3:8B` |
+| `ollama/deepcoder:14b-preview-q4_K_M` | `ai/deepcoder-preview:14B-Q4_K_M` |
+| `ollama/deepseek-r1:8b` | `ai/deepseek-r1-distill-llama:8B-Q4_K_M` |
+| `ollama/embeddinggemma-2:270m` | `ai/embeddinggemma-2` |
+
+`ABSTRACTIONS_LOCAL_PROVIDER=docker` aktiviert diese Zuordnung für Ollama-Kennungen. `ai/`-Kennungen bleiben direkt verwendbar. `ABSTRACTIONS_LOCAL_API_BASE` ersetzt den Standardendpunkt. Der separate Docker-Modellkoordinator verwendet Port 18793 und schützt den Wechsel aktiver Generierungsmodelle; die Gateway-Ollama-Steuerung ist davon getrennt. `openclaw.json` legt Agenten- und Anbieter-Einstellungen fest.
 
 ## Node-Auswahl nach Auftragsgewicht
 
