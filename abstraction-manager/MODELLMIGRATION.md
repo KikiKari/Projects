@@ -89,11 +89,10 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 
 ### Lokale Modellnamen
 
-`model_provider.py` enthält folgende Resolverzuordnungen. Die zusätzliche Aliasauflösung erweitert nicht die aktive Phasenkette; das Embedding-Modell ist kein Generierungsmodell. `ollama/qwen3-coder:30b` bleibt ausschließlich als expliziter Kompatibilitätsalias auflösbar und gehört keiner Standardkette an.
+`model_provider.py` enthält folgende Resolverzuordnungen. Die zusätzliche Aliasauflösung erweitert nicht die aktive Phasenkette; das Embedding-Modell ist kein Generierungsmodell.
 
 | Ollama-Kennung | Docker Model Runner |
 | --- | --- |
-| `ollama/qwen3-coder:30b` | `ai/qwen3-coder:30B` |
 | `ollama/gemma4:12b` | `ai/gemma4:12b` |
 | `ollama/ministral-3:14b` | `ai/ministral3:14B` |
 | `ollama/qwen3:8b` | `ai/qwen3:8b` |
