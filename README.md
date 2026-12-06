@@ -228,13 +228,12 @@ Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
 - **Hybrid:** `openrouter/z-ai/glm-5.3` → `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/qwen/qwen3-coder-next` → `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
 - **Lokal:** `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `ollama/qwen3:8b` → `ollama/ministral-3:8b`.
 
-`ollama/qwen3-coder:30b` ist ausschließlich ein expliziter Kompatibilitätsalias und gehört keiner Standardkette an.
+
 
 **Lokale Auftragsparameter:** Gateway und Node 2 verwenden Ollama; der eigenständige Docker Model Runner verwendet abweichende `ai/`-Kennungen.
 
 | Ollama | Docker Model Runner |
 | --- | --- |
-| `ollama/qwen3-coder:30b` | `ai/qwen3-coder:30B` |
 | `ollama/gemma4:12b` | `ai/gemma4:12b` |
 | `ollama/ministral-3:14b` | `ai/ministral3:14B` |
 | `ollama/qwen3:8b` | `ai/qwen3:8b` |
