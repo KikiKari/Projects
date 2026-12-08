@@ -63,7 +63,7 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 
 | Ollama-Kennung | Docker Model Runner |
 | --- | --- |
-| `ollama/mimo-v2.6:9b` | `ai/mimo-v2.6:9b` |
+| `ollama/mimo-v2.6:9b` | `hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M` |
 | `ollama/qwen3.5:9b` | `ai/qwen3.5:9b` |
 | `ollama/gemma4:12b` | `ai/gemma4:12b` |
 | `ollama/qwen3.5:4b` | `ai/qwen3.5:4b` |
