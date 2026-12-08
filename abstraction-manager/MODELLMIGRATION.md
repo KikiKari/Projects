@@ -1,6 +1,6 @@
 # Modellphasen und Node-Zuordnung
 
-Die Modellmigration umfasst den Gateway-Manager, seine Worker und den Observer, den separaten Docker-Manager sowie den Projects-Workflow. Die drei Phasen und ihre Modellfolgen stehen in der Notion-Entwicklungsumgebung und im jeweiligen `model_phases.py`-Betriebsstand. 
+Die Modellmigration umfasst den Gateway-Manager, seine Worker und den Observer, den separaten Docker-Manager sowie den Projects-Workflow. Die drei Phasen und ihre Modellfolgen stehen in der Notion-Entwicklungsumgebung und im jeweiligen `model_phases.py`-Betriebsstand.
 
 ## Ausführung
 
@@ -16,7 +16,7 @@ Ein erfolgreich abgeschlossenes Quell-Ziel-Paar wird in späteren Phasen des gle
 - Ollama unterstützt eine OpenAI-kompatible Chat-Completions-Schnittstelle; Docker Model Runner stellt eine eigene OpenAI-kompatible Schnittstelle mit eigenen Modellkennungen bereit. Die jeweils erreichbare Adresse ist aus der konkreten Host- oder Containerumgebung zu bestimmen.
 - `OPENROUTER_API_KEY`, `OPENAI_API_KEY` und `OLLAMA_API_KEY` sind für Gateway, Docker und Nodes entsprechend der Entwicklungsdokumentation vorzusehen. Ihre Werte gehören nicht in Aufträge oder Dokumentation.
 - Der Windows-Docker-Node und der eigenständige `abstractions-manager` sind getrennte Container.
-- Der Gateway-Planer sieht lokale Modellphasen für `node1` und `node2` vor. Die Auswahl und tatsächliche Erreichbarkeit der übrigen Worker sind davon unabhängig. 
+- Der Gateway-Planer sieht lokale Modellphasen für `node1` und `node2` vor. Die Auswahl und tatsächliche Erreichbarkeit der übrigen Worker sind davon unabhängig.
 - Der bestehende Gateway-Manager verwendet einen System-Crontab-Eintrag; der Observer ist ein separater OpenClaw-Cron. Änderungen an Ausführung und Zustellung müssen den jeweiligen tatsächlichen Betriebsweg berücksichtigen.
 
 ## Herstellerreferenzen
@@ -29,7 +29,7 @@ Ein erfolgreich abgeschlossenes Quell-Ziel-Paar wird in späteren Phasen des gle
 
 Die Herstellerseiten können neuere Versionen als die auf dem Gateway installierte Version beschreiben. Vor Änderungen an Cron, Skills, Routing oder Sitzungen ist die tatsächlich installierte CLI-Version maßgeblich.
 
-## Modellketten im Gateway-Betrieb
+## Modellketten im Gateway-Betrieb & Windows-Docker
 
 Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen. Der Gateway-Planer filtert lokale Modelle bei reinen Workern.
 
@@ -40,25 +40,22 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 3. `openrouter/qwen/qwen3-coder-next`
 4. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
 5. `openai/gpt-6-luna`
-6. `openrouter/auto`
 
 ### Hybride Phase
 
-1. `openrouter/z-ai/glm-5.3`
-2. `openrouter/deepseek/deepseek-v4.1-flash-1017`
-3. `openrouter/qwen/qwen3-coder-next`
-4. `ollama/ministral-3:14b`
-5. `ollama/gemma4:12b`
-6. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
-7. `openai/gpt-6-luna`
-8. `openrouter/auto`
+1. `ollama/gemma4:12b`
+2. `ollama/qwen3.5:9b`
+3. `openai/gpt-6-luna`
+4. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
+5. `openrouter/auto-code`
 
 ### Lokale Phase
 
-1. `ollama/ministral-3:14b`
-2. `ollama/gemma4:12b`
-3. `ollama/qwen3:8b`
-4. `ollama/ministral-3:8b`
+1. `mimo-v2.6:9b`
+2. `qwen3.5:9b`
+3. `gemma4:12b`
+4. `qwen3.5:4b`
+5. `gemma4:e4b`
 
 ### Lokale Modellnamen
 
@@ -66,13 +63,11 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 
 | Ollama-Kennung | Docker Model Runner |
 | --- | --- |
+| `ollama/mimo-v2.6:9b` | `ai/mimo-v2.6:9b` |
+| `ollama/qwen3.5:9b` | `ai/qwen3.5:9b` |
 | `ollama/gemma4:12b` | `ai/gemma4:12b` |
-| `ollama/ministral-3:14b` | `ai/ministral3:14B` |
-| `ollama/qwen3:8b` | `ai/qwen3:8b` |
-| `ollama/ministral-3:8b` | `ai/ministral3:8B` |
-| `ollama/deepcoder:14b-preview-q4_K_M` | `ai/deepcoder-preview:14B-Q4_K_M` |
-| `ollama/deepseek-r1:8b` | `ai/deepseek-r1-distill-llama:8B-Q4_K_M` |
-| `ollama/embeddinggemma-2:270m` | `ai/embeddinggemma-2` |
+| `ollama/qwen3.5:4b` | `ai/qwen3.5:4b` |
+| `ollama/gemma4:e4b` | `ai/gemma4:e4b` |
 
 `ABSTRACTIONS_LOCAL_PROVIDER=docker` aktiviert diese Zuordnung für Ollama-Kennungen. `ai/`-Kennungen bleiben direkt verwendbar. `ABSTRACTIONS_LOCAL_API_BASE` ersetzt den Standardendpunkt. Der separate Docker-Modellkoordinator verwendet Port 18793 und schützt den Wechsel aktiver Generierungsmodelle; die Gateway-Ollama-Steuerung ist davon getrennt. `openclaw.json` legt Agenten- und Anbieter-Einstellungen fest.
 
@@ -80,12 +75,14 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 
 Die Auswahl des Gateway-Managers (`node1`) und den zusätzlichen Abstraction-Manager (`node5` und `node6` ; Windows-Docker) für Aufträge:
 
-`node1`, `node2`, `node3`, `node4 ` zusätzlich `node6`.
+
+`node1`, `node2`, `node3`, `node4 ` zusätzlich `node6`. 
+
 
 Weitere Nodes werden immer zusätzlich berücksichtigt, sofern sie verfügbar und geeignet sind. Verbindung, angekündigter Befehl und Speicherreserve bestimmen die tatsächliche Eignung. Lokale Phasen sieht der Abstraction-Planer für `node1`, `node2` und `node5`, `node6` vor.
 
-| **Auftragstyp** | **Node-Reihenfolge** | **Weitere Nodes** | **Lokale Phasen** |  |
-| --- | --- | --- | --- | --- |
-| **Schwere Aufträge** | `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |  |
-| **Mittlere Aufträge** | `node2`, `node3`,  `node4` | `node6`/ `node5` | `node2`, `node1` |  |
-| **Leichte Aufträge** | `node3`, `node4`, `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |  |
+| **Auftragstyp** | **Node-Reihenfolge** | **Weitere Nodes** | **Lokale Phasen** |
+| --- | --- | --- | --- |
+| **Schwere Aufträge** | `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |
+| **Mittlere Aufträge** | `node2`, `node3`,  `node4` | `node6`/ `node5` | `node2`, `node1` |
+| **Leichte Aufträge** | `node3`, `node4`, `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |
