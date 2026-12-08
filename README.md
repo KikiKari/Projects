@@ -57,6 +57,6 @@ Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
 | `ollama/qwen3:8b` | `ai/qwen3:8b` |
 | `ollama/ministral-3:8b` | `ai/ministral3:8B` |
 
-**Node-Zuordnung:** Gateway und ARM64-Node 2 stellen lokale Ollama-Modelle bereit. Node 2 hat Vorrang für schwere Übersetzungsaufträge. Node 3 und Node 4 verwenden externe Modelle. Die Windows-Docker-Container `openclaw-node` und `abstractions-manager` verwenden Docker Model Runner; der native Windows-Companion ist davon getrennt. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben.
+**Node-Zuordnung:** Gateway und ARM64-Node 2 stellen lokale Ollama-Modelle bereit. Node 2 hat Vorrang für schwere Übersetzungsaufträge. Node 3 und Node 4 verwenden externe Modelle. Die Windows-Docker-Container `openclaw-node` und `abstractions-manager` verwenden Docker Model Runner. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben.
 
 [Produktdokumentation](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343) · [Modellphasen und Node-Zuordnung](https://app.notion.com/p/4288d8ad3db98125a962e3f774c3f4c5)
