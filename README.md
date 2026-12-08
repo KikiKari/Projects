@@ -38,25 +38,12 @@ Der Observer läuft getrennt im Drei-Stunden-Takt ohne Chat-Zustellung. Er erfas
 
 Die Gateway-Phasenkonfiguration und die Node-Zuordnung stehen im folgenden Abschnitt. Die Windows-Docker-Umgebung verwendet Docker Model Runner und eine eigene Modellsteuerung.
 
-## Modellphasen: Gateway-Konfiguration
+## Modellphasen: Gateway und Windows-Docker
 
-Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
+- **Extern:** `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/z-ai/glm-5.3` → `openrouter/qwen/qwen3-coder-next` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna`.
+- **Hybrid:** `ollama/gemma4:12b` → `ollama/qwen3.5:9b` → `openai/gpt-6-luna` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openrouter/auto-code`.
+- **Lokal:** `ollama/mimo-v2.6:9b` → `ollama/qwen3.5:9b` → `ollama/gemma4:12b` → `ollama/qwen3.5:4b` → `ollama/gemma4:e4b`.
 
-- **Extern:** `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/z-ai/glm-5.3` → `openrouter/qwen/qwen3-coder-next` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
-- **Hybrid:** `openrouter/z-ai/glm-5.3` → `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/qwen/qwen3-coder-next` → `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
-- **Lokal:** `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `ollama/qwen3:8b` → `ollama/ministral-3:8b`.
+Gateway und Node 2 verwenden Ollama; Windows-Docker verwendet Docker Model Runner mit `ai/`-Kennungen. Node 3 und Node 4 verwenden externe Modelle. Der native Windows-Companion ist getrennt.
 
-
-
-**Lokale Auftragsparameter:** Gateway und Node 2 verwenden Ollama; der eigenständige Docker Model Runner verwendet abweichende `ai/`-Kennungen.
-
-| Ollama | Docker Model Runner |
-| --- | --- |
-| `ollama/gemma4:12b` | `ai/gemma4:12b` |
-| `ollama/ministral-3:14b` | `ai/ministral3:14B` |
-| `ollama/qwen3:8b` | `ai/qwen3:8b` |
-| `ollama/ministral-3:8b` | `ai/ministral3:8B` |
-
-**Node-Zuordnung:** Gateway und ARM64-Node 2 stellen lokale Ollama-Modelle bereit. Node 2 hat Vorrang für schwere Übersetzungsaufträge. Node 3 und Node 4 verwenden externe Modelle. Die Windows-Docker-Container `openclaw-node` und `abstractions-manager` verwenden Docker Model Runner. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben.
-
-[Produktdokumentation](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343) · [Modellphasen und Node-Zuordnung](https://app.notion.com/p/4288d8ad3db98125a962e3f774c3f4c5)
+[Modellphasen und Node-Zuordnung](https://app.notion.com/p/4288d8ad3db98125a962e3f774c3f4c5)
