@@ -12,11 +12,11 @@ Ein erfolgreich abgeschlossenes Quell-Ziel-Paar wird in späteren Phasen des gle
 
 ## Provider und Betriebsorte
 
-- Der produktive Worker löst Modellkennungen über `model_provider.py` auf: `openai/` verwendet OpenAI, `ollama/` einen lokalen Anbieter und andere externe Kennungen OpenRouter. Für `openrouter/auto` bleibt die Kennung vollständig erhalten. `ABSTRACTIONS_LOCAL_PROVIDER=docker` wählt den Docker Model Runner und bildet bekannte Ollama-Namen auf Docker-Modellnamen ab; `ABSTRACTIONS_LOCAL_API_BASE` kann den lokalen Endpunkt ersetzen.
+- Der produktive Worker löst Modellkennungen über `model_provider.py` auf: `openai/` verwendet OpenAI, `ollama/` einen lokalen Anbieter und andere externe Kennungen OpenRouter. Die Kennungen `openrouter/auto` und `openrouter/auto-code` bleiben vollständig erhalten. `ABSTRACTIONS_LOCAL_PROVIDER=docker` wählt den Docker Model Runner und bildet bekannte Ollama-Namen auf Docker-Modellnamen ab; `ABSTRACTIONS_LOCAL_API_BASE` kann den lokalen Endpunkt ersetzen.
 - Ollama unterstützt eine OpenAI-kompatible Chat-Completions-Schnittstelle; Docker Model Runner stellt eine eigene OpenAI-kompatible Schnittstelle mit eigenen Modellkennungen bereit. Die jeweils erreichbare Adresse ist aus der konkreten Host- oder Containerumgebung zu bestimmen.
 - `OPENROUTER_API_KEY`, `OPENAI_API_KEY` und `OLLAMA_API_KEY` sind für Gateway, Docker und Nodes entsprechend der Entwicklungsdokumentation vorzusehen. Ihre Werte gehören nicht in Aufträge oder Dokumentation.
 - Der Windows-Docker-Node und der eigenständige `abstractions-manager` sind getrennte Container.
-- Der Gateway-Planer sieht lokale Modellphasen für `node1` und `node2` vor. Die Auswahl und tatsächliche Erreichbarkeit der übrigen Worker sind davon unabhängig.
+- Der Gateway-Planer sieht lokale Modellphasen für `node1`, `node2`, `node5` und `node6` vor. Node 3 und Node 4 verwenden externe Modelle.
 - Der bestehende Gateway-Manager verwendet einen System-Crontab-Eintrag; der Observer ist ein separater OpenClaw-Cron. Änderungen an Ausführung und Zustellung müssen den jeweiligen tatsächlichen Betriebsweg berücksichtigen.
 
 ## Herstellerreferenzen
