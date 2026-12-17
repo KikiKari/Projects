@@ -13,12 +13,17 @@ function setup(fetchImpl, captured = null) {
 }
 const html=(handle,status,media=[])=>`<script id="SIGI_STATE" type="application/json">${JSON.stringify({LiveRoom:{liveRoomUserInfo:{user:{uniqueId:handle},liveRoom:{status,media}}}})}</script>`;
 test('checks LIVE and offline via direct requests without opening tabs',async()=>{
- const requested=[];const x=setup(async url=>{requested.push(url);const name=url.match(/@([^/]+)/)[1];return {ok:true,text:async()=>html(name,name==='one'?2:4,[{url:'https://cdn.test/a.flv',audioOnly:false}])}});
+ const requested=[];const x=setup(async (url,options)=>{requested.push(url);assert.equal(options.credentials,'include');const name=url.match(/@([^/]+)/)[1];return {ok:true,text:async()=>html(name,name==='one'?2:4,[{url:'https://cdn.test/a.flv',audioOnly:false}])}});
  await x.api.message({type:'TLC_OVERVIEW_SET',config:{handles:['@One','Two'],interval:5}});await x.api.message({type:'TLC_OVERVIEW_CHECK'});
  const rows=(await x.api.message({type:'TLC_OVERVIEW_GET'})).rows;assert.equal(rows[0].status,'online');assert.equal(rows[0].media.length,1);assert.equal(rows[1].status,'offline');assert.equal(rows[1].media.length,0);assert.equal(requested.length,2);assert.equal(x.opened.length,0);assert.equal(x.alarms.get('tlc-overview-check').periodInMinutes,5);
 });
 test('unavailable or mismatched response is an error, never falsely offline',async()=>{
  const x=setup(async url=>url.includes('@one/')?{ok:false}:{ok:true,text:async()=>html('other',4)});await x.api.message({type:'TLC_OVERVIEW_SET',config:{handles:['one','two']}});await x.api.message({type:'TLC_OVERVIEW_CHECK'});const rows=(await x.api.message({type:'TLC_OVERVIEW_GET'})).rows;assert.equal(rows[0].status,'error');assert.equal(rows[1].status,'error');
+});
+test('classifies a Please wait interstitial without exposing its contents',async()=>{
+ const x=setup(async()=>({ok:true,text:async()=>'<html><body>Please wait... secret-token</body></html>'}));
+ await x.api.message({type:'TLC_OVERVIEW_SET',config:{handles:['one']}});await x.api.message({type:'TLC_OVERVIEW_CHECK'});
+ const row=(await x.api.message({type:'TLC_OVERVIEW_GET'})).rows[0];assert.equal(row.status,'error');assert.equal(row.reason,'interstitial');assert.equal(JSON.stringify(row).includes('secret-token'),false);
 });
 test('rejects duplicate and invalid names; opens overview in requested window',async()=>{
  const x=setup(async()=>{});await assert.rejects(x.api.message({type:'TLC_OVERVIEW_SET',config:{handles:['a','@A']}}),/einmal/);await assert.rejects(x.api.message({type:'TLC_OVERVIEW_SET',config:{handles:['bad/name']}}),/Ungültiger/);await x.api.message({type:'TLC_OVERVIEW_OPEN',windowId:23});assert.equal(x.opened[0].windowId,23);assert.match(x.opened[0].url,/status-overview.html/);await assert.rejects(x.api.message({type:'TLC_OVERVIEW_OPEN'}),/Browserfenster/);

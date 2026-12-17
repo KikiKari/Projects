@@ -40,18 +40,20 @@ const TLCOverview = (() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(`https://www.tiktok.com/@${encodeURIComponent(handle)}/live`, { credentials: 'omit', cache: 'no-store', signal: controller.signal });
-      if (!response.ok) throw new Error('TikTok nicht erreichbar');
+      const response = await fetch(`https://www.tiktok.com/@${encodeURIComponent(handle)}/live`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('http_error');
       const html = await response.text();
       const match = html.match(/<script\b[^>]*\bid=["']SIGI_STATE["'][^>]*>([\s\S]*?)<\/script>/i);
-      if (!match) throw new Error('Statusdaten fehlen');
-      const data = JSON.parse(match[1]);
+      if (!match && /\bPlease wait\s*\.{3}/i.test(html)) throw new Error('interstitial');
+      if (!match) throw new Error('missing_status_data');
+      let data;
+      try { data = JSON.parse(match[1]); } catch (_) { throw new Error('invalid_status_data'); }
       const info = data?.LiveRoom?.liveRoomUserInfo;
-      if (normalize(info?.user?.uniqueId) !== handle) throw new Error('Account nicht eindeutig');
+      if (normalize(info?.user?.uniqueId) !== handle) throw new Error('identity_mismatch');
       const room = info?.liveRoom;
       const status = Number(room?.status);
       if (status === 4) return { handle, status: 'offline', media: [], checkedAt: Date.now() };
-      if (status !== 2) throw new Error('Status nicht eindeutig');
+      if (status !== 2) throw new Error('ambiguous_status');
       const sources = core.inspectMetadata(room, { profileUniqueId: handle }).media.filter(item => item?.url).slice(0, maxLinks);
       return { handle, status: 'online', media: sources, checkedAt: Date.now() };
     } finally { clearTimeout(timeout); controller.abort(); }
@@ -104,7 +106,11 @@ const TLCOverview = (() => {
           try { result.media = await capturedSources(handle, cfg.maxLinks); } catch (_) { /* Keep the direct status result. */ }
         }
       }
-      catch (_) { result = { handle, status: 'error', media: [], checkedAt: Date.now() }; }
+      catch (error) {
+        const known = ['http_error', 'interstitial', 'missing_status_data', 'invalid_status_data', 'identity_mismatch', 'ambiguous_status'];
+        const reason = error?.name === 'AbortError' ? 'timeout' : known.includes(error?.message) ? error.message : 'network_error';
+        result = { handle, status: 'error', media: [], checkedAt: Date.now(), reason };
+      }
       if ((await config()).handles[index] !== handle) return;
       if (!forced && hasLinks && await playing(handle, index)) {
         const current = (await chrome.storage.session.get(key))[key];
