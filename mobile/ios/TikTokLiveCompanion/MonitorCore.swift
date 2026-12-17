@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(WebKit)
+import WebKit
+#endif
 
 struct MonitorConfiguration: Codable, Equatable {
     static let slotCount = 9
@@ -168,7 +171,36 @@ extension MonitorProbe {
             let (data, response) = try await (session ?? Self.anonymousSession).data(for: request)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
                   data.count <= 2 * 1024 * 1024, let html = String(data: data, encoding: .utf8) else { return failure }
+            #if canImport(WebKit)
+            if html.contains("Please wait...") && !html.contains("SIGI_STATE"), let browserHTML = await Self.browserHTML(handle: handle, url: url) {
+                return Self.parse(handle: handle, html: browserHTML, maxLinks: maxLinks)
+            }
+            #endif
             return Self.parse(handle: handle, html: html, maxLinks: maxLinks)
         } catch { return failure }
     }
 }
+
+#if canImport(WebKit)
+extension MonitorProbe {
+    @MainActor
+    private static func browserHTML(handle: String, url: URL) async -> String? {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        let browser = WKWebView(frame: .zero, configuration: configuration)
+        browser.customUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        browser.load(URLRequest(url: url))
+        defer { browser.stopLoading() }
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline && !Task.isCancelled {
+            if browser.url?.host == "www.tiktok.com", browser.url?.path == "/@\(handle)/live",
+               let value = try? await browser.evaluateJavaScript("document.querySelector('#SIGI_STATE')?.textContent || null") as? String {
+                return "<script id=\"SIGI_STATE\">\(value)</script>"
+            }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        return nil
+    }
+}
+#endif
