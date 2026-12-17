@@ -1,17 +1,26 @@
 package app.tiktoklivecompanion
 
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONTokener
 
 /** Reads public LIVE metadata without cookies; media URLs are returned only to the caller. */
 internal class MonitorProbe(
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS)
         .followRedirects(true).build(),
+    private val context: Context? = null,
 ) {
     fun check(handle: String, maxLinks: Int = 5): MonitorRow {
         require(handle.isNotEmpty() && MonitorConfig.normalizeHandle(handle) == handle)
@@ -27,11 +36,52 @@ internal class MonitorProbe(
                 val source = body.source()
                 source.request(MAX_HTML_BYTES + 1)
                 check(source.buffer.size <= MAX_HTML_BYTES) { "Response too large" }
-                parse(handle, source.readUtf8()).let { it.copy(sources = it.sources.take(maxLinks)) }
+                val html = source.readUtf8()
+                val completeHtml = if (html.contains("Please wait...") && !html.contains("SIGI_STATE")) {
+                    context?.let { loadBrowserState(it, handle) } ?: html
+                } else html
+                parse(handle, completeHtml).let { it.copy(sources = it.sources.take(maxLinks)) }
             }
         } catch (_: Exception) {
             MonitorRow(handle, MonitorStatus.ERROR, checkedAtMillis = System.currentTimeMillis())
         }
+    }
+
+    private fun loadBrowserState(context: Context, handle: String): String? {
+        val done = CountDownLatch(1)
+        val result = AtomicReference<String?>(null)
+        val main = Handler(Looper.getMainLooper())
+        val browser = AtomicReference<WebView?>(null)
+        val deadline = System.currentTimeMillis() + 30_000
+        main.post {
+            try {
+                val view = WebView(context.applicationContext)
+                browser.set(view)
+                view.settings.javaScriptEnabled = true
+                view.settings.mediaPlaybackRequiresUserGesture = true
+                view.settings.userAgentString = BROWSER_USER_AGENT
+                view.webViewClient = WebViewClient()
+                fun poll() {
+                    if (done.count == 0L) return
+                    if (System.currentTimeMillis() >= deadline) { done.countDown(); return }
+                    val uri = runCatching { URI(view.url.orEmpty()) }.getOrNull()
+                    if (uri?.host == "www.tiktok.com" && uri.path == "/@$handle/live") {
+                        view.evaluateJavascript("document.querySelector('#SIGI_STATE')?.textContent || null") { encoded ->
+                            val state = runCatching { JSONTokener(encoded).nextValue() as? String }.getOrNull()
+                            if (state != null) { result.set("<script id=\"SIGI_STATE\">$state</script>"); done.countDown() }
+                            else main.postDelayed({ poll() }, 500)
+                        }
+                    } else main.postDelayed({ poll() }, 500)
+                }
+                view.loadUrl("https://www.tiktok.com/@$handle/live")
+                main.postDelayed({ poll() }, 500)
+            } catch (_: Exception) { done.countDown() }
+        }
+        try { done.await(32, TimeUnit.SECONDS) } finally {
+            done.countDown()
+            main.post { browser.getAndSet(null)?.destroy() }
+        }
+        return result.get()
     }
 
     companion object {

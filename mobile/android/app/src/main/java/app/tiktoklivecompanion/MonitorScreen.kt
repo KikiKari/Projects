@@ -43,7 +43,7 @@ internal fun MonitorForeground() {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val preferences = remember { MonitorPreferences(context) }
-    val probe = remember { MonitorProbe() }
+    val probe = remember { MonitorProbe(context = context.applicationContext) }
     LaunchedEffect(lifecycle) {
         val initial = preferences.load()
         MonitorWorker.schedule(context, initial)
@@ -78,7 +78,7 @@ internal fun MonitorScreen(close: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     val expanded = remember { mutableStateMapOf<Int, Boolean>() }
     val scope = rememberCoroutineScope()
-    val probe = remember { MonitorProbe() }
+    val probe = remember { MonitorProbe(context = context.applicationContext) }
     val checking = remember { mutableStateMapOf<Int, Int>() }
     val probePermits = remember { Semaphore(3) }
     val playingSlots = remember { mutableStateMapOf<Int, Boolean>() }

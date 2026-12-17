@@ -17,7 +17,7 @@ internal class MonitorWorker(context: Context, parameters: WorkerParameters) : C
         val preferences = MonitorPreferences(applicationContext)
         val config = preferences.load()
         if (config.enabled) {
-            val probe = MonitorProbe()
+            val probe = MonitorProbe(context = applicationContext)
             config.handles.forEachIndexed { slot, handle ->
                 if (handle.isNotEmpty() && !isStopped) {
                     val revision = preferences.revision(slot)
