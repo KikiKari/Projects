@@ -527,23 +527,12 @@ async function patchState(tabId, patch) {
 async function addMedia(tabId, entries, source) {
   if (!Number.isInteger(tabId) || tabId < 0) return;
   const state = await getState(tabId);
-  const mediaKey = (item) => {
-    try {
-      const parsed = new URL(item.url);
-      return `${item.protocol}|${item.audioOnly ? 1 : 0}|${parsed.pathname}`;
-    } catch (_) {
-      return item.url;
-    }
-  };
-  const expiry = (item) => {
-    try { return Number(new URL(item.url).searchParams.get("expire") || 0); }
-    catch (_) { return 0; }
-  };
+  // CDN host and query are part of the playback URL.
+  const mediaKey = item => item.url;
   const byUrl = new Map();
   for (const item of state.media) {
     const key = mediaKey(item);
-    const previous = byUrl.get(key);
-    if (!previous || expiry(item) >= expiry(previous)) byUrl.set(key, item);
+    byUrl.set(key, item);
   }
   for (const raw of entries || []) {
     const classified = typeof raw === "string" ? core.classifyMediaUrl(raw) : core.classifyMediaUrl(raw.url);
@@ -557,7 +546,7 @@ async function addMedia(tabId, entries, source) {
       source: previous?.source || source,
       discoveredAtUtc: previous?.discoveredAtUtc || new Date().toISOString()
     };
-    if (!previous || expiry(candidate) >= expiry(previous)) byUrl.set(key, candidate);
+    byUrl.set(key, candidate);
   }
   TLCPipelines.publish(tabId, 'media-links', [...byUrl.values()], entries, source).catch(() => {});
   state.media = [...byUrl.values()];

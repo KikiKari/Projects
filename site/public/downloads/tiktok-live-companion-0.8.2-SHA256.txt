@@ -1,7 +1,6 @@
-4a993f0faa3339650dc1a4c4f005323e3f85527dfffb95593f497288d2e30c87  tiktok-live-companion-0.8.2-source.zip
 3b6c98fdd943db5276b863ccd2e7df43a4d1d4926195b01c7076ad64e8757483  tiktok-live-companion-android-0.8.2-source.zip
-55f78d145d683bacade1e056c8228f55f60946a83c993158560cff0740aa442b  tiktok-live-companion-android-0.8.2.apk
-b28096c820a9ee0a88b1e1254d2ad41b98b84868ef3763d8d9d1278f874f6400  tiktok-live-companion-extension-0.8.2.zip
+65f2154b4a8c88904642f356b6eefcb3fed35099e716171650cd5255b431e862  tiktok-live-companion-extension-0.8.2.zip
 d7c3fa84daff4b609da8df7417796416fadcda520dafb69e616564f192fb2778  tiktok-live-companion-ios-0.8.2-source.zip
-47c8854e166ad7eb13ccf03ecc42a8e0808c3ddbf7c919e98bc6216afb7fe21e  tiktok-live-companion-plugin-0.8.2.zip
+a115b5895767c39bc5db5995359adb15e528bbcfd6b7dd675b04347964687d35  tiktok-live-companion-plugin-0.8.2.zip
 d232d2a8decfed1dfed3027ca0f7e5d39e58d1a7a952a500e44174127c9f28d6  tiktok-live-companion-service-0.8.2.zip
+55f78d145d683bacade1e056c8228f55f60946a83c993158560cff0740aa442b  tiktok-live-companion-android-0.8.2.apk

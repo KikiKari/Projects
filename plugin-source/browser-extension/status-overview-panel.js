@@ -60,7 +60,7 @@
       rowElements[i].hidden = !result.config.expanded && i >= 9;
       if (document.activeElement !== inputs[i]) inputs[i].value = row.handle ? '@' + row.handle : '';
       const label = `${labels[row.status] || labels.unknown}${row.checking ? ' (prüft)' : ''}`;
-      statuses[i].setAttribute('aria-label', label); statuses[i].title = label; statuses[i].className = `overview-state ${row.status}`;
+      statuses[i].setAttribute('aria-label', label); statuses[i].title = [label, row.source, ...(row.trace || []).map(t => [t.stage,t.http,t.reason,t.ms==null?'':t.ms+' ms'].filter(Boolean).join(' '))].filter(Boolean).join('\n'); statuses[i].className = `overview-state ${row.status}`;
       counts[i].textContent = String(row.media?.length || 0); counts[i].setAttribute('aria-label', `${row.media?.length || 0} Links`);
       retries[i].disabled = row.status !== 'online';
       retries[i].title = row.media?.length ? 'Nächste Streamquelle starten' : 'Streamstatus und Links erneut prüfen';

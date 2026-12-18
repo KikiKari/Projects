@@ -52,6 +52,13 @@
   async function render(tile, row, interval, retry = false) {
     const signature = JSON.stringify([row.handle, row.status, row.checkedAt]);
     if (!retry && tile.signature === signature) return;
+    if (!retry && row.status==='online' && tile.handle===row.handle && tile.sourceUrl &&
+        !tile.video.paused && !tile.video.ended && !tile.video.error &&
+        (row.roomId && row.roomId===tile.roomId || !row.roomId && !tile.roomId && row.media?.some(m=>m.url===tile.sourceUrl))) {
+      tile.signature=signature;
+      return;
+    }
+    tile.roomId=row.roomId;
     tile.signature = signature; const generation = ++tile.generation; destroy(tile);
     if (tile.handle !== (row.handle || '')) tile.sourceUrl = '';
     tile.handle = row.handle || ''; tile.lastReport = 0;

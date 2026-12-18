@@ -21,6 +21,7 @@
   ],
   "host_permissions": [
     "https://www.tiktok.com/*",
+    "https://webcast.tiktok.com/*",
     "http://127.0.0.1/*",
     "http://localhost/*",
     "*://*.tiktokcdn.com/*",

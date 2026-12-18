@@ -34,8 +34,8 @@ assert.ok(!source.includes("sessionStorage.clear"));
 assert.ok(!source.includes("innerHTML"));
 
 for (const copy of [
-  path.join(root, "..", "mobile", "ios", "Resources", "webview-bridge.js"),
-  path.join(root, "..", "mobile", "android", "app", "src", "main", "res", "raw", "webview_bridge.js")
+  path.join(process.env.TLC_IOS_ROOT || path.join(root, ".."), "mobile", "ios", "Resources", "webview-bridge.js"),
+  path.join(process.env.TLC_ANDROID_ROOT || path.join(root, ".."), "mobile", "android", "app", "src", "main", "res", "raw", "webview_bridge.js")
 ]) {
   assert.strictEqual(fs.readFileSync(copy, "utf8"), source, `Bridge copy drifted: ${copy}`);
 }

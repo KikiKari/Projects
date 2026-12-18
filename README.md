@@ -1,6 +1,6 @@
 # TikTok LIVE Companion 0.8.2
 
-Release 0.8.2: [Änderungen und Installation](docs/releases/0.8.2.md). [Android-Test-APK](https://github.com/KikiKari/Projects/releases/download/tlc-android-v0.8.2/tiktok-live-companion-android-0.8.2.apk).
+Release 0.8.2 Build 23: [Änderungen und Installation](docs/releases/0.8.2.md). [Android-Test-APK](https://github.com/KikiKari/Projects/releases/download/tlc-android-v0.8.2-build23/tiktok-live-companion-android-0.8.2-build23.apk).
 
 TikTok LIVE Companion ist eine lokale Manifest-V3-Erweiterung für Edge und Chrome. Sie macht öffentliche TikTok-LIVE-Streams zugänglicher: Chatzeilen werden als bereinigter Text angezeigt und auf Wunsch lokal vorgelesen, native Untertitel werden geprüft, LIVE-Werte und Stream-Qualitäten werden sichtbar und der vorhandene Player lässt sich über ein Seitenpanel steuern.
 
@@ -16,7 +16,7 @@ Die Visualisierung zeigt den tatsächlichen 0.8.2-Datenfluss: Browser-Songerkenn
 
 ## Schnellstart
 
-1. Lade `release/0.8.2/tiktok-live-companion-extension-0.8.2.zip` herunter und entpacke die Datei.
+1. Lade [die Erweiterung für Build 23](https://github.com/KikiKari/Projects/releases/download/tlc-browser-v0.8.2-build23/tiktok-live-companion-extension-0.8.2.zip) herunter und entpacke die Datei.
 2. Öffne `edge://extensions` oder `chrome://extensions` und aktiviere den Entwicklermodus.
 3. Wähle **Entpackte Erweiterung laden** und den Ordner mit `manifest.json`.
 4. Öffne einen öffentlichen TikTok-LIVE-Tab und klicke auf **TikTok LIVE Companion**.
@@ -185,8 +185,8 @@ Die veröffentlichte Dokumentationssite enthält dieselben Inhalte mit Sprachums
 - `release/` – reproduzierbare 0.8.2-Artefakte und SHA-256-Prüfsummen
 - `plugin-source/companion-service/` – optionaler lokaler Windows-Dienst für verstärkte Sprachausgabe und manuelle Songerkennung
 - `site/` – statische React-/TypeScript-/Vite-Dokumentationssite
-- `mobile/ios/` – SwiftUI-, WKWebView- und ShazamKit-Xcode-Projekt ab iOS 15
-- `mobile/android/` – Kotlin-/Compose-/AndroidX-WebKit-Projekt ab API 21, ohne Google-Play-Services-Abhängigkeit
+- `TikTok-Live-Companion-iOS` – SwiftUI-, WKWebView- und ShazamKit-Xcode-Projekt ab iOS 15
+- `TikTok-Live-Companion-Android` – Kotlin-/Compose-/AndroidX-WebKit-Projekt ab API 21, ohne Google-Play-Services-Abhängigkeit
 - `plugin-source/mobile-shared/` – versionierte, origin-beschränkte WebView-Bridge
 
 ## Verifikation
@@ -207,3 +207,5 @@ npm run build
 Android- und iOS-Builds benötigen die jeweiligen Hersteller-Toolchains. Das proprietäre ShazamKit-AAR und Apple-Schlüsselmaterial werden nicht im Repository gespeichert.
 
 Die Erweiterung liest keine Cookies. Chat, Statistik und TTS bleiben lokal; nur nach einem ausdrücklichen Klick wird ein kurzer Audioausschnitt über den lokalen Dienst an AudD gesendet. Signierte Stream-URLs sind zeitlich begrenzt und während ihrer Gültigkeit sensibel.
+
+Für plattformübergreifende Tests die Checkout-Verzeichnisse über TLC_ANDROID_ROOT, TLC_IOS_ROOT und TLC_BROWSER_ROOT angeben. Für das Packaging die Optionen --android-source und --ios-source auf die jeweiligen App-Ordner setzen.

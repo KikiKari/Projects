@@ -1,8 +1,17 @@
 {
   "version": "0.8.2",
-  "androidBuild": 21,
-  "iosBuild": 21,
-  "acceptedSourceCommit": "fde797f6e511935256f9783a91628513aedf8ae9",
-  "buildSourceCommit": "589c38b4fb3c20d2b7af358d0a5314e236a39aad",
-  "signingCertificateSha256": "e0823c1c0ffaee862569765e30b1c9ac0590066d912b04e5ca257d57f7c7a809"
+  "browserBuild": 23,
+  "androidBuild": 23,
+  "iosBuild": 23,
+  "serviceBuild": 21,
+  "baseCommits": {
+    "browser": "56a27a13921e0a43538de8fca260509a279988b4",
+    "android": "91db9b427333bcad7ee8e3485191d3c51592d84a",
+    "ios": "46a1dd3b9b662426ea3df36ca89e1bc2806bd11d"
+  },
+  "extensionSha256": "65f2154b4a8c88904642f356b6eefcb3fed35099e716171650cd5255b431e862",
+  "platformCommits": {
+    "android": "2a0add483c0ecaddf6475853b1be9e1f8e7b8744",
+    "ios": "242b0220c6970c47d754dcae655d4b7e708694ac"
+  }
 }
