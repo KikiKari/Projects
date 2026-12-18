@@ -1,8 +1,0 @@
-{
-  "version": "0.8.2",
-  "androidBuild": 21,
-  "iosBuild": 21,
-  "acceptedSourceCommit": "fde797f6e511935256f9783a91628513aedf8ae9",
-  "buildSourceCommit": "589c38b4fb3c20d2b7af358d0a5314e236a39aad",
-  "signingCertificateSha256": "e0823c1c0ffaee862569765e30b1c9ac0590066d912b04e5ca257d57f7c7a809"
-}

@@ -32,6 +32,9 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Check platform WebView bridge
+        run: node plugin-source/scripts/test_mobile_bridge.cjs
+
       - name: Validate shared mobile contracts
         run: python plugin-source/scripts/test_mobile_projects.py
 
