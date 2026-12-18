@@ -1,0 +1,186 @@
+// abstraction-provenance: {"artifact_sha256": "5ff634507f1077d88e47b1b7ecd70578884c4097ccfde470ac9a48b70c96b8fe", "source_sha256": "0de41fb59da23f15310f07878119b066efde625f75df499c4b9f106a89e06976", "target_language": "java"}
+// sync-downloads.py — portiert nach java
+// Quelle: python, Projects@TikTok-Live-Companion:site/scripts/sync-downloads.py
+// Erzeugt: 2026-12-18 durch ABSTRACTIONS_MANAGER.py
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipFile;
+
+public class SyncDownloads {
+
+    public static void main(String[] args) throws Exception {
+        Path fromDir = null;
+        for (int i = 0; i < args.length; i++) {
+            if ("--from-dir".equals(args[i])) {
+                if (i + 1 < args.length) {
+                    fromDir = Paths.get(args[++i]);
+                } else {
+                    System.err.println("Argument --from-dir requires a value");
+                    System.exit(1);
+                }
+            }
+        }
+        if (fromDir == null) {
+            System.err.println("Missing required argument: --from-dir");
+            System.exit(1);
+        }
+
+        Path site = getSiteDirectory();
+        Path manifestPath = site.getParent().resolve("plugin-source/browser-extension/manifest.json");
+        String manifestContent = Files.readString(manifestPath, StandardCharsets.UTF_8);
+        String version = extractVersion(manifestContent);
+
+        List<String> names = new ArrayList<>();
+        String[][] kinds = {
+            {"extension", ""},
+            {"plugin", ""},
+            {"service", ""},
+            {"android", "-source"},
+            {"ios", "-source"}
+        };
+        for (String[] kind : kinds) {
+            names.add(String.format("tiktok-live-companion-%s-%s%s.zip", kind[0], version, kind[1]));
+        }
+        String apkName = String.format("tiktok-live-companion-android-%s.apk", version);
+        if (Files.isRegularFile(fromDir.resolve(apkName))) {
+            names.add(apkName);
+        }
+
+        for (String name : names) {
+            Path src = fromDir.resolve(name);
+            try (ZipFile zip = new ZipFile(src.toFile())) {
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    if (!entry.isDirectory()) {
+                        try (InputStream is = zip.getInputStream(entry)) {
+                            is.readAllBytes();
+                        }
+                    }
+                }
+                if (name.contains("extension")) {
+                    ZipEntry manifestEntry = zip.getEntry("manifest.json");
+                    if (manifestEntry == null) {
+                        throw new RuntimeException("Manifest version mismatch");
+                    }
+                    String zipManifest;
+                    try (InputStream is = zip.getInputStream(manifestEntry)) {
+                        zipManifest = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                    }
+                    String zipVersion = extractVersion(zipManifest);
+                    if (!version.equals(zipVersion)) {
+                        throw new RuntimeException("Manifest version mismatch");
+                    }
+                }
+            } catch (ZipException e) {
+                throw new RuntimeException("Corrupt ZIP: " + name, e);
+            } catch (IOException e) {
+                throw new RuntimeException("Corrupt ZIP: " + name, e);
+            }
+        }
+
+        Path downloadsDir = site.resolve("public/downloads");
+        for (String name : names) {
+            Path src = fromDir.resolve(name);
+            Path dest = downloadsDir.resolve(name);
+            Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+        }
+
+        StringBuilder hashes = new StringBuilder();
+        for (String name : names) {
+            Path file = downloadsDir.resolve(name);
+            byte[] bytes = Files.readAllBytes(file);
+            String hex = sha256Hex(bytes);
+            hashes.append(hex).append("  ").append(name).append("\n");
+        }
+
+        Path shaFile = downloadsDir.resolve(String.format("tiktok-live-companion-%s-SHA256.txt", version));
+        Files.writeString(shaFile, hashes.toString(), StandardCharsets.UTF_8);
+
+        Path tsFile = site.resolve("src/download-checksums.ts");
+        String tsContent = "// Generated by site/scripts/sync-downloads.py; do not edit by hand.\n" +
+                "export const downloadChecksums = " + jsonEscape(hashes.toString()) + ";\n";
+        Files.writeString(tsFile, tsContent, StandardCharsets.UTF_8);
+
+        System.out.print(hashes);
+    }
+
+    private static Path getSiteDirectory() {
+        try {
+            Path classLocation = Paths.get(SyncDownloads.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            Path current = classLocation;
+            while (current != null) {
+                if (current.getFileName() != null && current.getFileName().toString().equals("scripts")) {
+                    return current.getParent();
+                }
+                current = current.getParent();
+            }
+        } catch (Exception e) {
+            // ignore
+        }
+        Path cwd = Paths.get("").toAbsolutePath();
+        if (cwd.getFileName() != null && cwd.getFileName().toString().equals("scripts")) {
+            return cwd.getParent();
+        }
+        return cwd;
+    }
+
+    private static String extractVersion(String json) {
+        Pattern pattern = Pattern.compile("\"version\"\\s*:\\s*\"([^\"]+)\"");
+        Matcher matcher = pattern.matcher(json);
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+        throw new RuntimeException("Version not found in manifest.json");
+    }
+
+    private static String sha256Hex(byte[] bytes) throws NoSuchAlgorithmException {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = digest.digest(bytes);
+        StringBuilder hexString = new StringBuilder();
+        for (byte b : hash) {
+            hexString.append(String.format("%02x", b));
+        }
+        return hexString.toString();
+    }
+
+    private static String jsonEscape(String s) {
+        StringBuilder sb = new StringBuilder();
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\b': sb.append("\\b"); break;
+                case '\f': sb.append("\\f"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        sb.append('"');
+        return sb.toString();
+    }
+}
