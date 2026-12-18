@@ -38,6 +38,9 @@ jobs:
         run: |
           xcodebuild -version
 
+      - name: Check platform WebView bridge
+        run: node plugin-source/scripts/test_mobile_bridge.cjs
+
       - name: Validate mobile project contracts
         run: python3 plugin-source/scripts/test_mobile_projects.py
 
