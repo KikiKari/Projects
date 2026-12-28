@@ -15,7 +15,7 @@ Ein erfolgreich abgeschlossenes Quell-Ziel-Paar wird in späteren Phasen des gle
 - Der produktive Worker löst Modellkennungen über `model_provider.py` auf: `openai/` verwendet OpenAI, `ollama/` einen lokalen Anbieter und andere externe Kennungen OpenRouter. Die Kennungen `openrouter/auto` und `openrouter/auto-code` bleiben vollständig erhalten. `ABSTRACTIONS_LOCAL_PROVIDER=docker` wählt den Docker Model Runner und bildet bekannte Ollama-Namen auf Docker-Modellnamen ab; `ABSTRACTIONS_LOCAL_API_BASE` kann den lokalen Endpunkt ersetzen.
 - Ollama unterstützt eine OpenAI-kompatible Chat-Completions-Schnittstelle; Docker Model Runner stellt eine eigene OpenAI-kompatible Schnittstelle mit eigenen Modellkennungen bereit. Die jeweils erreichbare Adresse ist aus der konkreten Host- oder Containerumgebung zu bestimmen.
 - `OPENROUTER_API_KEY`, `OPENAI_API_KEY` und `OLLAMA_API_KEY` sind für Gateway, Docker und Nodes entsprechend der Entwicklungsdokumentation vorzusehen. Ihre Werte gehören nicht in Aufträge oder Dokumentation.
-- Der Windows-Docker-Node und der eigenständige `abstractions-manager` sind getrennte Container.
+- Node 5 (`openclaw-node5-abstractions`) läuft als nativer Windows-Worker. Node 6 (`openclaw-node6`) läuft auf demselben Host im Docker-Container `openclaw-node`. Beide verwenden Docker Model Runner. Der Windows-Companion und der eigenständige Container `abstractions-manager` sind separate Komponenten.
 - Der Gateway-Planer sieht lokale Modellphasen für `node1`, `node2`, `node5` und `node6` vor. Node 3 und Node 4 verwenden externe Modelle.
 - Der bestehende Gateway-Manager verwendet einen System-Crontab-Eintrag; der Observer ist ein separater OpenClaw-Cron. Änderungen an Ausführung und Zustellung müssen den jeweiligen tatsächlichen Betriebsweg berücksichtigen.
 
@@ -29,43 +29,51 @@ Ein erfolgreich abgeschlossenes Quell-Ziel-Paar wird in späteren Phasen des gle
 
 Die Herstellerseiten können neuere Versionen als die auf dem Gateway installierte Version beschreiben. Vor Änderungen an Cron, Skills, Routing oder Sitzungen ist die tatsächlich installierte CLI-Version maßgeblich.
 
-## Modellketten im Gateway-Betrieb & Windows-Docker
+## Grundreihenfolge des Gateway-Managers
 
-Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen. Der Gateway-Planer filtert lokale Modelle bei reinen Workern.
+Die Reihenfolge stammt aus `model_phases.py`. Eine Vorgabe über `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen.
 
 ### Externe Phase
 
 1. `openrouter/deepseek/deepseek-v4.1-flash-1017`
 2. `openrouter/z-ai/glm-5.3`
 3. `openrouter/qwen/qwen3-coder-next`
-4. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
-5. `openai/gpt-6-luna`
+4. `openai/gpt-6-luna`
 
 ### Hybride Phase
 
 1. `ollama/gemma4:12b`
 2. `ollama/qwen3.5:9b`
 3. `openai/gpt-6-luna`
-4. `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
-5. `openrouter/auto-code`
+4. `openrouter/auto-code`
 
 ### Lokale Phase
 
-1. `mimo-v2.6:9b`
-2. `qwen3.5:9b`
-3. `gemma4:12b`
-4. `qwen3.5:4b`
-5. `gemma4:e4b`
+1. `ollama/mimo-v2.6:9b`
+2. `ollama/qwen3.5:9b`
+3. `ollama/gemma4:12b`
+4. `ollama/qwen3.5:4b`
+5. `ollama/gemma4:e4b`
+
+### Modellphasen auf Node 5 und Node 6
+
+Beide Worker überspringen `ollama/gemma4:12b` und verwenden für MiMo das Q4_K_M-Distillat. Ohne Modellvorgabe gelten nach der Filterung und Namensauflösung folgende Reihenfolgen.
+
+- **Extern für beide Worker** `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/z-ai/glm-5.3` → `openrouter/qwen/qwen3-coder-next` → `openai/gpt-6-luna`
+- **Hybrid auf Node 5** `ai/qwen3.5:9b` → `openai/gpt-6-luna` → `openrouter/auto-code`
+- **Lokal auf Node 5** `hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M` → `ai/qwen3.5:9b` → `ai/qwen3.5:4b` → `ai/gemma4:e4b`
+- **Hybrid auf Node 6** `docker.io/ai/qwen3.5:9b` → `openai/gpt-6-luna` → `openrouter/auto-code`
+- **Lokal auf Node 6** `hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M` → `docker.io/ai/qwen3.5:9b` → `docker.io/ai/qwen3.5:4b` → `docker.io/ai/gemma4:e4b`
 
 ### Lokale Modellnamen
 
 `model_provider.py` enthält folgende Resolverzuordnungen. Die zusätzliche Aliasauflösung erweitert nicht die aktive Phasenkette; das Embedding-Modell ist kein Generierungsmodell.
 
-| Ollama-Kennung | Docker Model Runner |
+| Ollama-Kennung | Docker Model Runner auf Node 5 |
 | --- | --- |
 | `ollama/mimo-v2.6:9b` | `hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M` |
 | `ollama/qwen3.5:9b` | `ai/qwen3.5:9b` |
-| `ollama/gemma4:12b` | `ai/gemma4:12b` |
+| `ollama/gemma4:12b` | Vom Worker ausgeschlossen |
 | `ollama/qwen3.5:4b` | `ai/qwen3.5:4b` |
 | `ollama/gemma4:e4b` | `ai/gemma4:e4b` |
 
@@ -73,16 +81,10 @@ Die Reihenfolge stammt aus `model_phases.py`. `ABSTRACTIONS_MODELL` kann die Aus
 
 ## Node-Auswahl nach Auftragsgewicht
 
-Die Auswahl des Gateway-Managers (`node1`) und den zusätzlichen Abstraction-Manager (`node5` und `node6` ; Windows-Docker) für Aufträge:
-
-
-`node1`, `node2`, `node3`, `node4 ` zusätzlich `node6`. 
-
-
-Weitere Nodes werden immer zusätzlich berücksichtigt, sofern sie verfügbar und geeignet sind. Verbindung, angekündigter Befehl und Speicherreserve bestimmen die tatsächliche Eignung. Lokale Phasen sieht der Abstraction-Planer für `node1`, `node2` und `node5`, `node6` vor.
+Der Gateway-Manager prüft Verbindung, Übersetzungskommando und Speicherreserve. Node 5 und Node 6 sind eigenständige Übersetzungsziele. Für lokale Phasen kommen die Nodes 1, 2, 5 und 6 infrage.
 
 | **Auftragstyp** | **Node-Reihenfolge** | **Weitere Nodes** | **Lokale Phasen** |
 | --- | --- | --- | --- |
-| **Schwere Aufträge** | `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |
-| **Mittlere Aufträge** | `node2`, `node3`,  `node4` | `node6`/ `node5` | `node2`, `node1` |
-| **Leichte Aufträge** | `node3`, `node4`, `node2`, `node1` | `node6`/ `node5` | `node1`, `node2` |
+| **Schwere Aufträge** | `node2`, `node1` | `node6`, `node5` | `node1`, `node2`, `node5`, `node6` |
+| **Mittlere Aufträge** | `node2`, `node3`,  `node4` | `node6`, `node5` | `node1`, `node2`, `node5`, `node6` |
+| **Leichte Aufträge** | `node3`, `node4`, `node2`, `node1` | `node6`, `node5` | `node1`, `node2`, `node5`, `node6` |
