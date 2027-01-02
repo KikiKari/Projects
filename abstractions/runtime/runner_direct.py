@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Run Actions translation requests directly against the configured provider."""
 import argparse
+import subprocess
+import tempfile
+import time
 import concurrent.futures
 import hashlib
 import json
@@ -38,6 +41,22 @@ def main():
         source = raw.decode("utf-8")
         code = manager.modell_fragen(source, job["source_language"],
                                      job["target_language"], entry["name"], token)
+        if os.getenv("CHECK_MARKUP") == "true":
+            target = job["target_language"]
+            if not code or code != manager.render_markup(source, job["source_language"], target):
+                raise ValueError("unexpected generator")
+            with tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "document"
+                script = Path(tmp) / ("writer.c" if target == "c" else "writer.raku")
+                script.write_text(code, encoding="utf-8")
+                cmd = ["raku", str(script)]
+                if target == "c":
+                    cmd = [str(Path(tmp) / "writer")]
+                    subprocess.run(["cc", "-std=c11", str(script), "-o", *cmd], check=True, timeout=120)
+                subprocess.run([*cmd, str(output)], check=True, timeout=120)
+                if output.read_bytes() != raw:
+                    raise ValueError("document mismatch")
+                print(entry["name"], target, "roundtrip OK", job["source_sha256"], flush=True)
         return source, code
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
@@ -46,6 +65,9 @@ def main():
             job = pending[future]
             entry = entries[job["job_id"]]
             target = job["target_language"]
+            key = entry["hash"] + ":" + target
+            retry = state.setdefault("retry_after", {})
+            retry[key] = time.time() + 86400
             try:
                 source, code = future.result()
                 accepted, reason = manager.erzeugnis_pruefen(code, target, source) if code else (False, "keine Antwort")
@@ -58,6 +80,7 @@ def main():
                     counts["verworfen"] += 1
                     continue
                 done = set(state.setdefault("erledigt", {}).get(entry["hash"], []))
+                retry.pop(key, None)
                 done.add(target)
                 state["erledigt"][entry["hash"]] = sorted(done)
                 manager.zustand_speichern(state)
@@ -75,7 +98,9 @@ def main():
     state["naechste_prioritaet"] = {"high": "medium", "medium": "low", "low": "high", "alle": "alle"}[manifest["priority"]]
     manager.zustand_speichern(state)
     print("Ergebnisse:", counts, flush=True)
-    return 0 if counts["erzeugt"] else 1
+    if os.getenv("CHECK_MARKUP") == "true":
+        return 0 if counts["erzeugt"] == len(jobs) == 4 else 1
+    return 0 if counts["erzeugt"] or not jobs else 1
 
 
 if __name__ == "__main__":

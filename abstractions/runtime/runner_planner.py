@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import time
 from pathlib import Path
 import re
 import subprocess
@@ -76,8 +78,16 @@ def plan(manager, inventory, state, *, priority, count, run_id, run_attempt, wor
         if entry.get("css_only"):
             targets = [target for target in targets if target == "css"]
         entry = {**entry, "source_sha256": source["source_sha256"]}
+        check = os.getenv("CHECK_MARKUP") == "true"
+        if check:
+            targets = ["c" if entry["sprache"] == "html" else "perl6"]
         remaining = []
         for target in targets:
+            if check:
+                remaining.append(target)
+                continue
+            if state.get("retry_after", {}).get(entry["hash"] + ":" + target, 0) > time.time():
+                continue
             if manager.vorhandenes_erzeugnis(entry, target, source_text):
                 done.add(target)
             else:

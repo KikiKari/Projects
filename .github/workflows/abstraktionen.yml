@@ -5,6 +5,10 @@ on:
     - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
+      check_markup:
+        description: "Vier Dokumentgeneratoren mit Bytevergleich testen"
+        type: boolean
+        default: false
       prioritaet:
         description: "Zu bearbeitende Stufe"
         type: choice
@@ -29,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
+      CHECK_MARKUP: ${{ inputs.check_markup || false }}
       ABSTRACTIONS_WORKSPACE: ${{ github.workspace }}/arbeit
       GITHUB_TOKEN: ${{ github.token }}
       RUNNER_COMPONENTS: ${{ github.workspace }}/runner/abstractions/runtime
@@ -101,6 +106,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Quellen direkt portieren
+        id: translate
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -114,8 +120,8 @@ jobs:
             if [ -d "$RUNNER_OUTPUT/$lang" ]; then git -C "$RUNNER_OUTPUT" add -- "$lang"; fi
           done
           if git -C "$RUNNER_OUTPUT" diff --cached --quiet; then
-            echo '::error::Der Lauf hat keinen neuen Ausgabecommit erzeugt.'
-            exit 1
+            echo 'Keine neuen Dateien nach erfolgreicher Prüfung.'
+            exit 0
           fi
           git -C "$RUNNER_OUTPUT" commit -m 'Publish gateway translations'
           git -C "$RUNNER_OUTPUT" push origin HEAD:refs/heads/abstractions
@@ -133,6 +139,7 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Zustand nach Ergebnissen sichern
+        if: success() || (failure() && steps.translate.outcome == 'failure' && !inputs.check_markup)
         uses: actions/cache/save@v6
         with:
           path: |

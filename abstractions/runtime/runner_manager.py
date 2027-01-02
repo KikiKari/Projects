@@ -126,6 +126,16 @@ def prepare_git_sources(manager, directory, state, priority, count, run_id, run_
         pos = next((i for i, item in enumerate(candidates) if item["blob"] == cursor), None)
         if pos is not None:
             candidates = candidates[pos + 1:] + candidates[:pos + 1]
+    if os.getenv("CHECK_MARKUP") == "true":
+        paths = {"css/language.css": "abstractions", "Vision-Check/app/css/style.css": "Vision-Check",
+                 "plugin-source/browser-extension/sidepanel.css": "TikTok-Live-Companion",
+                 "plugin-source/browser-extension/sidepanel.html": "TikTok-Live-Companion"}
+        wanted = {path: dict(grouped[oid], path=path, repo=repo, commit=commit)
+                  for repo, branch, commit, path, language, oid in sources
+                  if repo.split("/")[-1] == "Projects" and branch == paths.get(path)}
+        if len(wanted) != 4:
+            raise ValueError(f"Missing sources: {paths.keys() - wanted.keys()}")
+        candidates = list(wanted.values())
     selected = candidates[:count]
     by_repo = {}
     for item in selected:
